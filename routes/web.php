@@ -1,44 +1,25 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PelangganController;
-use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama (Langsung ke Dashboard)
-Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/', [ProductController::class, 'storefront'])->name('storefront');
+Route::post('/pesan', [OrderController::class, 'place'])->name('orders.place');
+Route::get('/pesanan-saya', [OrderController::class, 'mine'])->name('orders.mine');
+Route::get('/masuk', [AuthController::class, 'create'])->name('login');
+Route::post('/masuk', [AuthController::class, 'store'])->name('login.store');
+Route::post('/keluar', [AuthController::class, 'destroy'])->name('logout');
 
-// Halaman Home
-Route::get('/home', [HomeController::class, 'index']);
-
-// Question Route
-Route::post('question/store', [QuestionController::class, 'store'])
-    ->name('question.store');
-
-// Dashboard Route
-Route::get('dashboard', [DashboardController::class, 'index']);
-
-// Menampilkan daftar pelanggan
-Route::get('/pelanggan', [PelangganController::class, 'index'])
-    ->name('pelanggan.index');
-
-// Menampilkan form tambah pelanggan
-Route::get('/pelanggan/create', [PelangganController::class, 'create'])
-    ->name('pelanggan.create');
-
-// Menyimpan pelanggan baru
-Route::post('/pelanggan', [PelangganController::class, 'store'])
-    ->name('pelanggan.store');
-
-// Menampilkan form edit pelanggan
-Route::get('/pelanggan/{id}/edit', [PelangganController::class, 'edit'])
-    ->name('pelanggan.edit');
-
-// Memperbarui data pelanggan
-Route::put('/pelanggan/{id}', [PelangganController::class, 'update'])
-    ->name('pelanggan.update');
-
-// Menghapus data pelanggan
-Route::delete('/pelanggan/{id}', [PelangganController::class, 'destroy'])
-    ->name('pelanggan.destroy');
+Route::prefix('penjual')->middleware('auth')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('produk', ProductController::class)->except(['show']);
+    Route::resource('pelanggan', PelangganController::class)->except(['show']);
+    Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+    Route::post('/pesanan/{order}/status', [OrderController::class, 'status'])->name('orders.status');
+    Route::post('/pesanan/{order}/bon', [OrderController::class, 'debt'])->name('orders.debt');
+    Route::post('/bon/{order}/bayar', [OrderController::class, 'repay'])->name('orders.repay');
+});

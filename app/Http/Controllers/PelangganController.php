@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PelangganController extends Controller
 {
@@ -11,8 +12,8 @@ class PelangganController extends Controller
      */
     public function index()
     {
-        $data['dataPelanggan'] = Pelanggan::all();
-        return view('admin.pelanggan.index', $data);
+        $data['dataPelanggan'] = Pelanggan::withCount(['pesanan as belanja_selesai' => fn($q) => $q->where('status', 'selesai')])->withSum(['pesanan as total_belanja' => fn($q) => $q->where('status', 'selesai')], 'total')->withSum(['pesanan as total_bon' => fn($q) => $q->where('bon', true)], DB::raw('total-dibayar'))->orderBy('first_name')->get();
+        return view('seller.customers', $data);
     }
 
     /**
@@ -20,7 +21,7 @@ class PelangganController extends Controller
      */
     public function create()
     {
-        return view('admin.pelanggan.create');
+        return view('seller.customer-form', ['dataPelanggan' => new Pelanggan]);
     }
 
     /**
@@ -33,18 +34,20 @@ class PelangganController extends Controller
             'last_name' => 'required|string|max:100',
             'birthday' => 'nullable|date',
             'gender' => 'nullable|in:Male,Female,Other',
-            'email' => 'required|email|unique:pelanggan,email',
+            'email' => 'nullable|email|unique:pelanggan,email',
             'phone' => 'nullable|string|max:20',
         ]);
 
-        Pelanggan::create($request->only([
+        $values = $request->only([
             'first_name',
             'last_name',
             'birthday',
             'gender',
             'email',
             'phone',
-        ]));
+        ]);
+        $values['email'] = $values['email'] ?: ('pelanggan+'.uniqid().'@toko.local');
+        Pelanggan::create($values);
 
         return redirect()->route('pelanggan.index')
             ->with('success', 'Pelanggan berhasil ditambahkan.');
@@ -64,7 +67,7 @@ class PelangganController extends Controller
     public function edit(string $id)
     {
         $dataPelanggan = Pelanggan::findOrFail($id);
-        return view('admin.pelanggan.edit', compact('dataPelanggan'));
+        return view('seller.customer-form', compact('dataPelanggan'));
     }
 
     /**
@@ -79,18 +82,20 @@ class PelangganController extends Controller
             'last_name' => 'required|string|max:100',
             'birthday' => 'nullable|date',
             'gender' => 'nullable|in:Male,Female,Other',
-            'email' => 'required|email|unique:pelanggan,email,' . $id . ',pelanggan_id',
+            'email' => 'nullable|email|unique:pelanggan,email,' . $id . ',pelanggan_id',
             'phone' => 'nullable|string|max:20',
         ]);
 
-        $dataPelanggan->update($request->only([
+        $values = $request->only([
             'first_name',
             'last_name',
             'birthday',
             'gender',
             'email',
             'phone',
-        ]));
+        ]);
+        $values['email'] = $values['email'] ?: $dataPelanggan->email;
+        $dataPelanggan->update($values);
 
         return redirect()
             ->route('pelanggan.index')

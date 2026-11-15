@@ -36,13 +36,14 @@
     <link rel="mask-icon" href="{{ asset('assets-admin/img/favicon/safari-pinned-tab.svg') }}" color="#ffffff">
     <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="theme-color" content="#ffffff">
-
+    <!-- Start CSS -->
     <!-- Volt CSS -->
     <link type="text/css" href="{{ asset('assets-admin/css/volt.css') }}" rel="stylesheet">
-
+    <!-- End CSS -->
 </head>
 
 <body>
+    <!-- Start Sidebar -->
     <nav class="navbar navbar-dark navbar-theme-primary px-4 col-12 d-lg-none">
         <a class="navbar-brand me-lg-5" href="../../index.html">
             <img class="navbar-brand-dark" src="{{ asset('assets-admin/img/brand/light.svg') }}" alt="Volt logo" /> <img
@@ -163,9 +164,9 @@
             </ul>
         </div>
     </nav>
-
+    <!-- End sidebar -->
     <main class="content">
-
+        <!-- Start Header -->
         <nav class="navbar navbar-top navbar-expand navbar-dashboard navbar-dark ps-0 pe-2 pb-0">
             <div class="container-fluid px-0">
                 <div class="d-flex justify-content-between w-100" id="navbarSupportedContent">
@@ -330,7 +331,9 @@
                 </div>
             </div>
         </nav>
+        <!-- End header -->
 
+        <!-- Start main content -->
         <div class="py-4">
             <nav aria-label="breadcrumb" class="d-none d-md-inline-block">
                 <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
@@ -358,6 +361,10 @@
                 </div>
             </div>
         </div>
+
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success')}} </div>
+        @endif
 
         <div class="row">
             <div class="col-12 mb-4">
@@ -415,7 +422,9 @@
                 </div>
             </div>
         </div>
+        <!-- End main content -->
 
+        <!-- Start Footer -->
         <footer class="bg-white rounded shadow p-5 mb-4 mt-4">
             <div class="row">
                 <div class="col-12 col-md-4 col-xl-6 mb-4 mb-md-0">
@@ -442,14 +451,16 @@
                 </div>
             </div>
         </footer>
+        <!-- End Footer -->
     </main>
-
+    <!-- Start Js -->
     <!-- Core -->
     <script src="{{ asset('assets-admin/vendor/@popperjs/core/dist/umd/popper.min.js') }}"></script>
     <script src="{{ asset('assets-admin/vendor/bootstrap/dist/js/bootstrap.min.js') }}"></script>
 
     <!-- Volt JS -->
     <script src="{{ asset('assets-admin/js/volt.js') }}"></script>
+    <!-- End JSS -->
 </body>
 
 </html>
