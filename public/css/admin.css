@@ -1,0 +1,21 @@
+/* Tampilan khusus panel penjual (sidebar + bar atas). Warna ikut variabel di toko.css */
+.admin-shell{display:flex;min-height:100vh}
+.sidebar{width:230px;flex:none;background:var(--foot);color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.side-brand{display:flex;align-items:center;gap:8px;font-weight:800;padding:0 8px}
+.side-brand span{width:30px;height:30px;border-radius:8px;background:var(--g);display:grid;place-items:center}
+.side-menu{display:flex;flex-direction:column;gap:4px}
+.side-menu a{padding:10px 12px;border-radius:8px;font-weight:600;font-size:14px;color:#D5E2D9}
+.side-menu a:hover{background:rgba(255,255,255,.08)}
+.side-menu a.on{background:var(--g);color:#fff}
+.side-bawah{margin-top:auto}
+.admin-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.admin-main>main{flex:1;width:100%}
+.admin-top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.admin-top-in{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap}
+.admin-foot{background:transparent;color:var(--mut);padding:16px 0;border-top:1px solid var(--line)}
+@media (max-width:800px){
+  .admin-shell{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  .side-menu{flex-direction:row;flex-wrap:wrap}
+  .side-bawah{margin-top:0}
+}
