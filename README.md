@@ -1,6 +1,6 @@
-# Kebun & Dapur — aplikasi toko sederhana
+# Toko sembako — aplikasi toko sederhana
 
-Project Laravel 12 ini mengadaptasi project kelas `laravel-web-project` menjadi toko kecil dengan halaman pelanggan dan panel penjual. Template dashboard Volt dan asetnya tetap disertakan. ZIP `laracom-master` adalah referensi/template terpisah; instruksi instalasinya tidak diperlukan untuk project ini.
+Project Laravel 13 ini mengadaptasi project kelas `laravel-web-project` menjadi toko kecil dengan halaman pelanggan dan panel penjual. Template dashboard Volt dan asetnya tetap disertakan. ZIP `laracom-master` adalah referensi/template terpisah; instruksi instalasinya tidak diperlukan untuk project ini.
 
 ## Fitur
 
