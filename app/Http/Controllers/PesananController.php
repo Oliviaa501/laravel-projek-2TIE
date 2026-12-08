@@ -79,12 +79,17 @@ class PesananController extends Controller
         return view('pesanan.show', ['pesanan' => $pesanan->load('items')]);
     }
 
-    // READ: cek pesanan memakai kode
+    // READ: cek pesanan lewat satu kolom (kode, nama, atau nomor WhatsApp)
     public function cek(Request $request)
     {
-        $kode = strtoupper(trim((string) $request->query('kode', '')));
-        $pesanan = $kode !== '' ? Pesanan::with('items')->where('kode', $kode)->first() : null;
+        $q = trim((string) $request->query('q', $request->query('kode', '')));
 
-        return view('pesanan.cek', compact('kode', 'pesanan'));
+        $hasil = $q === '' ? collect() : Pesanan::with('items')->cari($q)->latest()->limit(10)->get();
+
+        return view('pesanan.cek', [
+            'q'       => $q,
+            'hasil'   => $hasil,
+            'pesanan' => $hasil->count() === 1 ? $hasil->first() : null,
+        ]);
     }
 }

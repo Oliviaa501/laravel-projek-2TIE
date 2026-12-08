@@ -79,12 +79,63 @@ class PesananController extends Controller
         return view('pesanan.show', ['pesanan' => $pesanan->load('items')]);
     }
 
-    // READ: cek pesanan memakai kode
+        // READ: cek pesanan lewat SATU kolom input.
+    // Pemesan cukup mengetik kode pesanan, nama, atau nomor WhatsApp.
     public function cek(Request $request)
     {
-        $kode = strtoupper(trim((string) $request->query('kode', '')));
-        $pesanan = $kode !== '' ? Pesanan::with('items')->where('kode', $kode)->first() : null;
+        // ?kode= tetap dibaca supaya link lama yang memakai ?kode=... masih jalan
+        $q = trim((string) $request->query('q', $request->query('kode', '')));
 
-        return view('pesanan.cek', compact('kode', 'pesanan'));
+        $dicari  = $q !== '';   // sudah mencari atau belum
+        $pesanan = null;        // kalau hasilnya tepat 1 pesanan
+        $daftar  = collect();   // kalau hasilnya lebih dari 1 pesanan
+
+        if ($dicari) {
+            $kode  = strtoupper($q);
+            $angka = preg_replace('/[\s\-+]/', '', $q);   // untuk cek apakah ini nomor HP
+
+            $daftar = Pesanan::with('items')
+                ->where(function ($w) use ($q, $kode, $angka) {
+                    // 1) kode pesanan (harus sama persis)
+                    $w->where('kode', $kode);
+
+                    // 2) nama pemesan (dicari sebagian, minimal 3 huruf)
+                    if (mb_strlen($q) >= 3) {
+                        $w->orWhere('nama', 'like', '%' . addcslashes($q, '%_\\') . '%');
+                    }
+
+                    // 3) nomor WhatsApp: hanya kalau yang diketik berupa angka (minimal 8 digit)
+                    if (ctype_digit($angka) && strlen($angka) >= 8) {
+                        [$hp08, $hp62] = $this->variasiHp($q);
+
+                        $w->orWhereRaw("REPLACE(REPLACE(REPLACE(hp, ' ', ''), '-', ''), '+', '') IN (?, ?)", [$hp08, $hp62]);
+                    }
+                })
+                ->latest()
+                ->limit(10)
+                ->get();
+
+            // Kalau hanya ada satu, langsung tampilkan detailnya.
+            if ($daftar->count() === 1) {
+                $pesanan = $daftar->first();
+                $daftar  = collect();
+            }
+        }
+
+        return view('pesanan.cek', compact('q', 'pesanan', 'daftar', 'dicari'));
     }
+
+    // Ubah nomor apa pun (0812-3456, +62 812 3456, 62812...) menjadi dua bentuk: 08xxx dan 628xxx
+    private function variasiHp(string $hp): array
+    {
+        $angka = preg_replace('/\D+/', '', $hp);   // sisakan angka saja
+
+        if (str_starts_with($angka, '62')) {
+            $angka = substr($angka, 2);
+        }
+        $angka = ltrim($angka, '0');
+
+        return ['0' . $angka, '62' . $angka];
+    }
+
 }

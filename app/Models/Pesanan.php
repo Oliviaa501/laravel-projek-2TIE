@@ -29,6 +29,25 @@ class Pesanan extends Model
         return $this->hasMany(PesananItem::class, 'pesanan_id');
     }
 
+    // Pesanan::cari('WB-2411') / cari('Budi') / cari('08123456789')
+    public function scopeCari($query, string $kata)
+    {
+        $kata  = trim($kata);
+        $angka = preg_replace('/\D/', '', $kata);   // angka saja, untuk mencocokkan nomor WhatsApp
+
+        return $query->where(function ($q) use ($kata, $angka) {
+            $q->where('kode', strtoupper($kata));                                  // kode: harus sama persis
+
+            if (mb_strlen($kata) >= 3) {                                           // nama: dicari sebagian
+                $q->orWhere('nama', 'like', '%' . addcslashes($kata, '%_') . '%');
+            }
+
+            if (strlen($angka) >= 9) {                                             // WhatsApp: cocokkan 9 digit terakhir
+                $q->orWhereRaw("REPLACE(REPLACE(REPLACE(hp, ' ', ''), '-', ''), '+', '') LIKE ?", ['%' . substr($angka, -9)]);
+            }
+        });
+    }
+
     public function statusBerikut(): ?string
     {
         $kunci = array_keys(self::STATUS);
