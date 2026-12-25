@@ -2,57 +2,75 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
+
 use App\Models\Produk;
 use App\Support\Keranjang;
-use Illuminate\Http\Request;
 
 class KeranjangController extends Controller
 {
+    // READ: halaman keranjang
     public function index()
     {
-        return view('keranjang.index', [
-            'items'     => Keranjang::items(),
-            'subtotal'  => Keranjang::subtotal(),
-            'keranjang' => Keranjang::data(),
-            'kode'      => Keranjang::kode(),
-        ]);
+        $data['items'] = Keranjang::items();
+        $data['subtotal'] = Keranjang::subtotal();
+        $data['keranjang'] = Keranjang::data();
+        $data['kode'] = Keranjang::kode();
+
+        return view('keranjang.index', $data);
     }
 
-    // CREATE: tambah barang ke keranjang
-    public function tambah(Produk $produk)
+    // CREATE: tambah 1 barang ke keranjang
+    public function tambah(string $id)
     {
-        if (! $produk->tersedia) {
-            return back()->with('galat', "{$produk->nama} sedang habis.");
+        $produk = Produk::findOrFail($id);
+
+        if (!$produk->tersedia) {
+            return redirect()->back()->with('error', $produk->nama . ' sedang habis.');
         }
 
-        $k = Keranjang::data();
-        $k[$produk->id] = ($k[$produk->id] ?? 0) + 1;
-        session(['keranjang' => $k]);
+        $keranjang = Keranjang::data();
 
-        return back();
-    }
-
-    // UPDATE: ubah jumlah (0 = hapus)
-    public function ubah(Request $request, Produk $produk)
-    {
-        $jumlah = $request->validate(['jumlah' => 'required|integer|min:0|max:99'])['jumlah'];
-
-        $k = Keranjang::data();
-        if ($jumlah > 0) {
-            $k[$produk->id] = $jumlah;
+        if (isset($keranjang[$produk->id])) {
+            $keranjang[$produk->id] = $keranjang[$produk->id] + 1;
         } else {
-            unset($k[$produk->id]);
+            $keranjang[$produk->id] = 1;
         }
-        session(['keranjang' => $k]);
 
-        return back();
+        session()->put('keranjang', $keranjang);
+
+        return redirect()->back();
+    }
+
+    // UPDATE: ubah jumlah barang (jumlah 0 berarti dihapus)
+    public function ubah(Request $request, string $id)
+    {
+        $request->validate([
+            'jumlah' => 'required|integer|min:0|max:99',
+        ]);
+
+        $produk = Produk::findOrFail($id);
+        $keranjang = Keranjang::data();
+
+        if ($request->jumlah > 0) {
+            $keranjang[$produk->id] = $request->jumlah;
+        } else {
+            unset($keranjang[$produk->id]);
+        }
+
+        session()->put('keranjang', $keranjang);
+
+        return redirect()->back();
     }
 
     // DELETE: hapus barang dari keranjang
-    public function hapus(Produk $produk)
+    public function hapus(string $id)
     {
-        session(['keranjang' => array_diff_key(Keranjang::data(), [$produk->id => 1])]);
+        $keranjang = Keranjang::data();
+        unset($keranjang[$id]);
 
-        return back();
+        session()->put('keranjang', $keranjang);
+
+        return redirect()->back();
     }
 }

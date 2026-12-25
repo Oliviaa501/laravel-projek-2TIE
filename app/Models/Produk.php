@@ -2,17 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Produk extends Model
 {
     protected $table = 'produk';
 
-    protected $fillable = ['nama', 'keterangan', 'harga', 'harga_kemarin', 'kategori', 'ikon', 'tersedia'];
+    protected $fillable = [
+        'nama',
+        'keterangan',
+        'harga',
+        'harga_kemarin',
+        'kategori',
+        'ikon',
+        'tersedia',
+    ];
 
-    protected $casts = ['tersedia' => 'boolean'];
+    protected $casts = [
+        'tersedia' => 'boolean',
+    ];
 
+    // Daftar kategori: kode => nama yang ditampilkan
     public const KATEGORI = [
         'beras'   => 'Beras & Tepung',
         'bumbu'   => 'Minyak & Bumbu',
@@ -23,9 +33,16 @@ class Produk extends Model
         'paket'   => 'Paket Siap Olah',
     ];
 
-    // Selisih harga hari ini dengan kemarin: positif = naik, negatif = turun (untuk papan harga)
-    protected function selisih(): Attribute
+    // Selisih harga hari ini dengan kemarin (dipakai papan harga)
+    // Positif = naik, negatif = turun. Dipanggil dengan $produk->selisih
+    public function getSelisihAttribute()
     {
-        return Attribute::get(fn () => $this->harga - $this->harga_kemarin);
+        return $this->harga - $this->harga_kemarin;
+    }
+
+    // Nama kategori untuk ditampilkan, contoh: 'bumbu' menjadi 'Minyak & Bumbu'
+    public function namaKategori()
+    {
+        return self::KATEGORI[$this->kategori] ?? $this->kategori;
     }
 }

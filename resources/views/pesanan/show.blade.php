@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.toko.app')
 @section('judul', 'Pesanan ' . $pesanan->kode)
 @section('isi')
 @include('pesanan._detail')

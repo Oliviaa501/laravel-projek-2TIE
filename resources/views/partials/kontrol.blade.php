@@ -1,5 +1,5 @@
-{{-- Tombol tambah / stepper jumlah. Butuh: $p (Produk), $keranjang (array), opsional $paket --}}
-@php $q = $keranjang[$p->id] ?? 0; $paket = $paket ?? false; @endphp
+{{-- Tombol tambah / stepper jumlah. Butuh: $p (Produk), $keranjang (array), opsional $isPaket --}}
+@php $q = $keranjang[$p->id] ?? 0; $isPaket = $isPaket ?? false; @endphp
 @if(! $p->tersedia)
 <span class="pill eq">Habis</span>
 @elseif($q)
@@ -14,5 +14,5 @@
 </span>
 @else
 <form method="POST" action="{{ route('keranjang.tambah', $p) }}">@csrf<button type="submit"
-        class="btn s {{ $paket ? 'o' : '' }}">{{ $paket ? 'Tambah Paket' : '+ Tambah' }}</button></form>
+        class="btn s {{ $isPaket ? 'o' : '' }}">{{ $isPaket ? 'Tambah Paket' : '+ Tambah' }}</button></form>
 @endif

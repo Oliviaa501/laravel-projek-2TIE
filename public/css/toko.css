@@ -108,3 +108,29 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer small{display:block;color:#B6C6BC}
 @media (max-width:800px){.hero,.two,.fgrid{grid-template-columns:1fr}.info,.stats{grid-template-columns:1fr 1fr}.board{grid-template-columns:1fr}nav{margin-left:0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---- Kelas bantu: dipakai di file .blade.php supaya tidak perlu menulis style="..." ---- */
+.antara{justify-content:space-between}
+.tanpa-bungkus{flex-wrap:nowrap}
+.mt-4{margin-top:4px}
+.mt-8{margin-top:8px}
+.mt-12{margin-top:12px}
+.mt-14{margin-top:14px}
+.mt-16{margin-top:16px}
+.mt-18{margin-top:18px}
+.mt-24{margin-top:24px}
+.mb-12{margin-bottom:12px}
+.mb-14{margin-bottom:14px}
+.kolom-penuh{grid-column:1/-1}
+.teks-biasa{font-size:15px}
+.link-hijau{color:var(--g);font-weight:700}
+.tag-turun{position:relative;top:10px}
+.panel-daftar{padding:4px 18px}
+.harga-baris{min-width:84px;text-align:right}
+.label-judul{margin-top:0;font-size:14px;color:var(--ink)}
+.label-awal{margin-top:0}
+.label-cek{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+.kotak-cek{max-width:520px;margin:16px 0}
+.kotak-detail{max-width:600px}
+.kotak-form{max-width:640px;margin-top:16px}
+.kode .mut{color:inherit}

@@ -16,11 +16,7 @@
             @include('layouts.admin.header')
 
             <main class="wrap">
-                @if(session('sukses'))<div class="flash" role="status">{{ session('sukses') }}</div>@endif
-                @if(session('galat'))<div class="flash err" role="alert">{{ session('galat') }}</div>@endif
-                @if($errors->any())<div class="flash err" role="alert">
-                    <ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
-                </div>@endif
+                @include('partials.pesan')
                 @yield('isi')
             </main>
 

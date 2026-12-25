@@ -4,53 +4,69 @@ namespace App\Support;
 
 use App\Models\Pesanan;
 use App\Models\Produk;
-use Illuminate\Support\Collection;
 
-/**
- * Keranjang belanja disimpan di session: [produk_id => jumlah].
- */
+// Keranjang belanja disimpan di session dalam bentuk: [id_produk => jumlah]
+// Contoh: [3 => 2, 7 => 1] artinya produk id 3 sebanyak 2, produk id 7 sebanyak 1
 class Keranjang
 {
-    public static function data(): array
+    // Isi mentah keranjang
+    public static function data()
     {
         return session('keranjang', []);
     }
 
-    public static function jumlah(): int
+    // Jumlah seluruh barang (angka di tombol Keranjang)
+    public static function jumlah()
     {
         return array_sum(self::data());
     }
 
-    public static function items(): Collection
+    // Daftar barang di keranjang lengkap dengan data produk dan subtotal
+    public static function items()
     {
         $data = self::data();
+        $daftarProduk = Produk::whereIn('id', array_keys($data))->get();
 
-        return Produk::whereIn('id', array_keys($data))->get()->map(fn ($p) => (object) [
-            'produk'   => $p,
-            'jumlah'   => $data[$p->id],
-            'subtotal' => $p->harga * $data[$p->id],
-        ]);
+        $hasil = [];
+        foreach ($daftarProduk as $produk) {
+            $jumlah = $data[$produk->id];
+
+            $hasil[] = (object) [
+                'produk'   => $produk,
+                'jumlah'   => $jumlah,
+                'subtotal' => $produk->harga * $jumlah,
+            ];
+        }
+
+        return collect($hasil);
     }
 
-    public static function subtotal(): int
+    // Total harga barang (belum termasuk ongkir)
+    public static function subtotal()
     {
-        return (int) self::items()->sum('subtotal');
+        return self::items()->sum('subtotal');
     }
 
-    // Kode pesanan dibuat sekali per keranjang, supaya kode di halaman keranjang sama dengan kode saat dikirim
-    public static function kode(): string
+    // Kode pesanan dibuat sekali per keranjang,
+    // supaya kode yang tampil di halaman keranjang sama dengan kode saat pesanan dikirim
+    public static function kode()
     {
-        if (! session()->has('kode_pesanan')) {
-            do {
-                $kode = 'WB-' . random_int(1000, 9999);
-            } while (Pesanan::where('kode', $kode)->exists());
-            session(['kode_pesanan' => $kode]);
+        if (!session()->has('kode_pesanan')) {
+            $kode = 'WB-' . rand(1000, 9999);
+
+            // Ulangi kalau kode sudah dipakai pesanan lain
+            while (Pesanan::where('kode', $kode)->exists()) {
+                $kode = 'WB-' . rand(1000, 9999);
+            }
+
+            session()->put('kode_pesanan', $kode);
         }
 
         return session('kode_pesanan');
     }
 
-    public static function kosongkan(): void
+    // Kosongkan keranjang setelah pesanan dikirim
+    public static function kosongkan()
     {
         session()->forget(['keranjang', 'kode_pesanan']);
     }

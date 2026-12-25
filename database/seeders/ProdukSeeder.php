@@ -2,36 +2,40 @@
 
 namespace Database\Seeders;
 
-use App\Models\Produk;
 use Illuminate\Database\Seeder;
+
+use App\Models\Produk;
 
 class ProdukSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     */
     public function run(): void
     {
-        // [nama, keterangan, harga sekarang, harga kemarin, kategori, ikon]
         $data = [
-            ['Beras Premium', '5 kg / karung', 68000, 70000, 'beras', '🍚'],
-            ['Minyak Goreng', '2 liter', 36000, 34000, 'bumbu', '🧴'],
-            ['Telur Ayam', '1 kg (sekitar 16 butir)', 31000, 30000, 'telur', '🥚'],
-            ['Mi Instan Goreng', 'per bungkus', 3500, 3500, 'mie', '🍜'],
-            ['Gula Pasir', '1 kg', 17500, 17500, 'bumbu', '🍬'],
-            ['Kopi Bubuk', '200 g', 15000, 16000, 'minuman', '☕'],
-            ['Garam Dapur', '250 g', 3000, 3000, 'bumbu', '🧂'],
-            ['Bawang Merah', '500 g (bisa eceran)', 14000, 15500, 'bumbu', '🧅'],
-            ['Tepung Terigu', '1 kg', 13000, 13500, 'beras', '🥣'],
-            ['Teh Celup', '25 kantong', 8500, 8500, 'minuman', '🍵'],
-            ['Sabun Cuci Piring', '400 ml', 12000, 11500, 'rumah', '🧼'],
-            ['Deterjen Bubuk', '800 g', 19000, 18000, 'rumah', '🧺'],
-            ['Paket Sup Ayam', 'Ayam, wortel, kentang, seledri, bawang putih', 38000, 38000, 'paket', '🍲'],
-            ['Paket Nasi Goreng', 'Beras 1 kg, telur, kecap, bawang merah, cabai', 42000, 42000, 'paket', '🍳'],
-            ['Paket Sarapan Hemat', 'Roti tawar, telur, susu kental manis, mentega', 29000, 29000, 'paket', '🥞'],
+            ['nama' => 'Beras Premium',       'keterangan' => '5 kg / karung',          'harga' => 68000, 'harga_kemarin' => 70000, 'kategori' => 'beras',   'ikon' => '🍚'],
+            ['nama' => 'Minyak Goreng',       'keterangan' => '2 liter',                'harga' => 36000, 'harga_kemarin' => 34000, 'kategori' => 'bumbu',   'ikon' => '🧴'],
+            ['nama' => 'Telur Ayam',          'keterangan' => '1 kg (sekitar 16 butir)', 'harga' => 31000, 'harga_kemarin' => 30000, 'kategori' => 'telur',   'ikon' => '🥚'],
+            ['nama' => 'Mi Instan Goreng',    'keterangan' => 'per bungkus',            'harga' => 3500,  'harga_kemarin' => 3500,  'kategori' => 'mie',     'ikon' => '🍜'],
+            ['nama' => 'Gula Pasir',          'keterangan' => '1 kg',                   'harga' => 17500, 'harga_kemarin' => 17500, 'kategori' => 'bumbu',   'ikon' => '🍬'],
+            ['nama' => 'Kopi Bubuk',          'keterangan' => '200 g',                  'harga' => 15000, 'harga_kemarin' => 16000, 'kategori' => 'minuman', 'ikon' => '☕'],
+            ['nama' => 'Garam Dapur',         'keterangan' => '250 g',                  'harga' => 3000,  'harga_kemarin' => 3000,  'kategori' => 'bumbu',   'ikon' => '🧂'],
+            ['nama' => 'Bawang Merah',        'keterangan' => '500 g (bisa eceran)',    'harga' => 14000, 'harga_kemarin' => 15500, 'kategori' => 'bumbu',   'ikon' => '🧅'],
+            ['nama' => 'Tepung Terigu',       'keterangan' => '1 kg',                   'harga' => 13000, 'harga_kemarin' => 13500, 'kategori' => 'beras',   'ikon' => '🥣'],
+            ['nama' => 'Teh Celup',           'keterangan' => '25 kantong',             'harga' => 8500,  'harga_kemarin' => 8500,  'kategori' => 'minuman', 'ikon' => '🍵'],
+            ['nama' => 'Sabun Cuci Piring',   'keterangan' => '400 ml',                 'harga' => 12000, 'harga_kemarin' => 11500, 'kategori' => 'rumah',   'ikon' => '🧼'],
+            ['nama' => 'Deterjen Bubuk',      'keterangan' => '800 g',                  'harga' => 19000, 'harga_kemarin' => 18000, 'kategori' => 'rumah',   'ikon' => '🧺'],
+            ['nama' => 'Paket Sup Ayam',      'keterangan' => 'Ayam, wortel, kentang, seledri, bawang putih',    'harga' => 38000, 'harga_kemarin' => 38000, 'kategori' => 'paket', 'ikon' => '🍲'],
+            ['nama' => 'Paket Nasi Goreng',   'keterangan' => 'Beras 1 kg, telur, kecap, bawang merah, cabai',   'harga' => 42000, 'harga_kemarin' => 42000, 'kategori' => 'paket', 'ikon' => '🍳'],
+            ['nama' => 'Paket Sarapan Hemat', 'keterangan' => 'Roti tawar, telur, susu kental manis, mentega',   'harga' => 29000, 'harga_kemarin' => 29000, 'kategori' => 'paket', 'ikon' => '🥞'],
         ];
 
-        foreach ($data as [$nama, $ket, $harga, $kemarin, $kategori, $ikon]) {
+        // updateOrCreate: kalau produk sudah ada, datanya diperbarui (tidak dobel)
+        foreach ($data as $item) {
             Produk::updateOrCreate(
-                ['nama' => $nama, 'keterangan' => $ket],
-                ['harga' => $harga, 'harga_kemarin' => $kemarin, 'kategori' => $kategori, 'ikon' => $ikon, 'tersedia' => true]
+                ['nama' => $item['nama'], 'keterangan' => $item['keterangan']],
+                $item
             );
         }
     }
